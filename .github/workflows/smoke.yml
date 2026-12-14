@@ -1,7 +1,28 @@
 name: Smoke Test
 on: [push]
+
+permissions:
+  contents: read
+
 jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "hello"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Install CodeTune Studio in a fresh environment
+        run: |
+          python -m venv "$RUNNER_TEMP/codetune-smoke"
+          source "$RUNNER_TEMP/codetune-smoke/bin/activate"
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6.0'
+          python -m pip install .
+          python -m pip check
+
+      - name: Run the installed CLI outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: '"$RUNNER_TEMP/codetune-smoke/bin/codetune-studio" --help'
