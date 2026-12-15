@@ -1,9 +1,11 @@
 # AGENTS.md
 
+`AGENTS.md` is the single source of agent instructions for this repository; `CLAUDE.md` imports it.
+
 ## Environment
 - Runtime is CPU-only. Never introduce unconditional CUDA usage.
 - If local GPU support is needed, guard it explicitly with an environment check such as `CODEX_ENV`.
-- Do not install or upgrade packages at runtime. Update setup scripts or dependency manifests instead.
+- Do not install or upgrade packages at runtime. Update `codex/setup.sh` or dependency manifests instead.
 - External network access is restricted. Follow `codex/templates/INTERNET_ACCESS_POLICY.md`.
 
 ## Repository contract
