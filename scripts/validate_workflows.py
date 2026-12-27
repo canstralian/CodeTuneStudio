@@ -22,8 +22,9 @@ import re
 class WorkflowValidator:
     """Validates GitHub workflow files"""
 
-    def __init__(self, repo_root: Path):
+    def __init__(self, repo_root: Path, security_only: bool = False):
         self.repo_root = repo_root
+        self.security_only = security_only
         self.workflows_dir = repo_root / ".github" / "workflows"
         self.errors: List[str] = []
         self.warnings: List[str] = []
@@ -98,13 +99,15 @@ class WorkflowValidator:
             return
 
         # Validate structure
-        self._validate_structure(workflow_path.name, content)
+        if not self.security_only:
+            self._validate_structure(workflow_path.name, content)
 
         # Validate security
         self._validate_security(workflow_path.name, raw_content, content)
 
         # Validate best practices
-        self._validate_best_practices(workflow_path.name, content)
+        if not self.security_only:
+            self._validate_best_practices(workflow_path.name, content)
 
         print(f"  ✓ Validation complete\n")
 
@@ -187,6 +190,8 @@ class WorkflowValidator:
         # Check permissions
         if "permissions" not in content:
             jobs = content.get("jobs", {})
+            if not isinstance(jobs, dict):
+                jobs = {}
             has_job_permissions = any(
                 "permissions" in job
                 for job in jobs.values()
@@ -212,6 +217,8 @@ class WorkflowValidator:
 
         # Check action versions
         jobs = content.get("jobs", {})
+        if not isinstance(jobs, dict):
+            return
         for job_name, job_config in jobs.items():
             if not isinstance(job_config, dict):
                 continue
@@ -281,7 +288,7 @@ def main():
         print(f"   Searched in: {repo_root}")
         return 1
 
-    validator = WorkflowValidator(repo_root)
+    validator = WorkflowValidator(repo_root, security_only=args.security_only)
     success = validator.validate_all(workflow_name=args.workflow)
 
     return 0 if success else 1

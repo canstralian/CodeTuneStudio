@@ -204,3 +204,23 @@ def test_parse_code_none_filename_uses_heuristics():
     result = parse_code("def f(): pass", filename=None)
     assert result.language == Language.PYTHON
     assert result.success is True
+
+
+def test_detect_language_python_import_with_dict_literal():
+    from core.parser.engine import detect_language
+
+    code = 'import os\nconfig = {"a": 1}\nprint(os.name)'
+    assert detect_language(code) == Language.PYTHON
+
+
+def test_detect_language_shebang_wins_over_keywords():
+    from core.parser.engine import detect_language
+
+    code = "#!/usr/bin/env python3\n# function helper below\nprint(1)"
+    assert detect_language(code) == Language.PYTHON
+
+
+def test_detect_language_javascript_import_from_quote():
+    from core.parser.engine import detect_language
+
+    assert detect_language("import React from 'react'") == Language.JAVASCRIPT

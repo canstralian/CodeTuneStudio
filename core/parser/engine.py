@@ -35,12 +35,6 @@ def detect_language(code: str, filename: str | None = None) -> Language:
         if filename.endswith(".sh"):
             return Language.BASH
 
-    if "const " in code or "let " in code or "function " in code or " => " in code:
-        return Language.JAVASCRIPT
-    if "import " in code and (" from " in code or "{" in code):
-        return Language.JAVASCRIPT
-    if "def " in code or ("import " in code and "from " in code):
-        return Language.PYTHON
     if code.startswith("#!"):
         first_line = code.splitlines()[0]
         if "python" in first_line:
@@ -48,6 +42,15 @@ def detect_language(code: str, filename: str | None = None) -> Language:
         if "node" in first_line:
             return Language.JAVASCRIPT
         return Language.BASH
+    if "const " in code or "let " in code or "function " in code or " => " in code:
+        return Language.JAVASCRIPT
+    if "import {" in code or " from '" in code or ' from "' in code:
+        return Language.JAVASCRIPT
+    if "def " in code or any(
+        line.startswith("import ") or (line.startswith("from ") and " import " in line)
+        for line in code.splitlines()
+    ):
+        return Language.PYTHON
 
     return Language.UNKNOWN
 
